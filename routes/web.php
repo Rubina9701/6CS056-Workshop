@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\CourseController;
@@ -10,7 +9,17 @@ Route::get('/', function () {
 });
 
 // Student routes
+Route::get(
+    '/students/data',
+    [StudentController::class, 'data']
+)->name('students.data');
+
 Route::resource('students', StudentController::class);
 
 // Course routes
+Route::get(
+    'courses/search',
+    [CourseController::class, 'search']
+)->name('courses.search');
+
 Route::resource('courses', CourseController::class);

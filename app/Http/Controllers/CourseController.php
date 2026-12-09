@@ -15,6 +15,18 @@ class CourseController extends Controller
         ]);
     }
 
+    // Search courses by name
+    public function search(Request $request)
+    {
+        $search = $request->input('search', '');
+
+        $courses = Course::query()
+            ->where('name', 'like', '%' . $search . '%')
+            ->get();
+
+        return response()->json($courses);
+    }
+
     public function create()
     {
         return view('course.create');

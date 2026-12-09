@@ -1,4 +1,8 @@
 
+/* ------------------------------
+   General Styles
+------------------------------ */
+
 * {
     box-sizing: border-box;
 }
@@ -9,105 +13,233 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    background: #f8fafc;
+    color: #1f2937;
+    line-height: 1.6;
 }
+
+/* ------------------------------
+   Navigation Bar
+------------------------------ */
 
 .navbar {
     background: #1f2937;
-    padding: 14px 24px;
+    padding: 16px 32px;
+    width: 100%;
+}
+
+.navbar-container {
+    max-width: 1200px;
+    margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 24px;
 }
 
 .navbar a {
     color: #ffffff;
     text-decoration: none;
-    margin-left: 20px;
+    margin: 0;
 }
 
 .navbar .brand {
     font-weight: bold;
-    font-size: 18px;
-    margin-left: 0;
+    font-size: 21px;
+    white-space: nowrap;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.nav-links a {
+    padding: 8px 4px;
+    font-size: 15px;
+}
+
+.nav-links a:hover {
+    color: #93c5fd;
 }
 
 .navbar a.active {
     border-bottom: 2px solid #ffffff;
 }
 
+/* ------------------------------
+   Main Container
+------------------------------ */
+
 .container {
     flex: 1;
     width: 100%;
-    max-width: 960px;
+    max-width: 1100px;
     margin: 0 auto;
-    padding: 24px;
+    padding: 36px 28px;
 }
 
-.footer {
-    background: #f3f4f6;
-    color: #555555;
-    text-align: center;
-    padding: 16px;
-    font-size: 14px;
+h1 {
+    font-size: 28px;
+    margin: 0 0 24px;
+    color: #111827;
 }
+
+h2,
+h3 {
+    color: #1f2937;
+}
+
+/* ------------------------------
+   Buttons and Links
+------------------------------ */
 
 .btn {
+    display: inline-block;
     background: #2563eb;
     color: #ffffff;
     border: 0;
-    border-radius: 4px;
-    padding: 8px 14px;
+    border-radius: 6px;
+    padding: 10px 18px;
     text-decoration: none;
+    cursor: pointer;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.btn:hover {
+    background: #1d4ed8;
+}
+
+button {
+    border: 0;
+    border-radius: 6px;
+    padding: 9px 16px;
+    background: #2563eb;
+    color: #ffffff;
     cursor: pointer;
     font-size: 14px;
 }
 
+button:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+button:disabled {
+    background: #d1d5db;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
+/* ------------------------------
+   Search and Forms
+------------------------------ */
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    max-width: 450px;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #ffffff;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+.form-group.checkbox label {
+    display: inline;
+}
+
+/* ------------------------------
+   Tables
+------------------------------ */
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 22px;
+    background: #ffffff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th,
+td {
+    border: 1px solid #e5e7eb;
+    padding: 14px 16px;
+    text-align: left;
+}
+
+th {
+    background: #e5e7eb;
+    color: #111827;
+    font-weight: bold;
+}
+
+tbody tr:hover {
+    background: #f1f5f9;
+}
+
+td a {
+    margin-right: 12px;
+    color: #2563eb;
+    text-decoration: none;
+}
+
+td a:hover {
+    text-decoration: underline;
+}
+
+/* ------------------------------
+   Pagination
+------------------------------ */
+
+#student-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+#student-page {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* ------------------------------
+   Alerts and Errors
+------------------------------ */
+
 .alert {
-    padding: 10px 14px;
-    margin-bottom: 16px;
-    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    border-radius: 6px;
 }
 
 .alert-success {
     background: #e6f4ea;
     color: #137333;
-}
-
-table {
-    border-collapse: collapse;
-    width: 100%;
-    margin-top: 16px;
-}
-
-th,
-td {
-    border: 1px solid #cccccc;
-    padding: 8px;
-    text-align: left;
-}
-
-.form-group {
-    margin-bottom: 16px;
-}
-
-.form-group label {
-    display: block;
-    margin-bottom: 4px;
-}
-
-.form-group input[type="text"],
-.form-group input[type="email"],
-.form-group input[type="date"],
-.form-group input[type="number"],
-.form-group select,
-.form-group textarea {
-    width: 100%;
-    max-width: 400px;
-    padding: 6px;
-}
-
-.form-group.checkbox label {
-    display: inline;
 }
 
 .error {
@@ -116,6 +248,57 @@ td {
     margin: 4px 0 0;
 }
 
+/* ------------------------------
+   Footer
+------------------------------ */
+
+.footer {
+    background: #1f2937;
+    color: #ffffff;
+    text-align: center;
+    padding: 18px;
+    font-size: 14px;
+    margin-top: 30px;
+}
+
+/* ------------------------------
+   Inline Forms
+------------------------------ */
+
 .inline-form {
     display: inline;
+}
+
+/* ------------------------------
+   Small Screens
+------------------------------ */
+
+@media (max-width: 600px) {
+
+    .navbar {
+        padding: 14px 18px;
+    }
+
+    .navbar-container {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .nav-links {
+        gap: 20px;
+    }
+
+    .container {
+        padding: 24px 16px;
+    }
+
+    table {
+        font-size: 13px;
+    }
+
+    th,
+    td {
+        padding: 9px;
+    }
 }
