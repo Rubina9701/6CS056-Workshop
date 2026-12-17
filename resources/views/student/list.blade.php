@@ -1,35 +1,27 @@
 <x-layouts.app title="Students">
-    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h1 class="text-2xl font-bold text-gray-900">Students</h1>
-            <p class="mt-1 text-sm text-gray-600">Browse and manage students.</p>
+            <p class="mt-1 text-sm text-gray-600">Manage the students enrolled at the institute.</p>
         </div>
 
-        <a
-            href="{{ route('students.create') }}"
-            class="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
-        >
-            Add Student
-        </a>
+        <a href="{{ route('students.create') }}" class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-center text-sm font-medium text-white hover:bg-blue-700">Create Student</a>
     </div>
 
-    <section class="space-y-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
-        <div>
-            <label for="student-search" class="mb-1 block text-sm font-medium text-gray-700">
-                Search Students
-            </label>
+    <div class="mb-4">
+        <label for="student-search" class="mb-1 block text-sm font-medium text-gray-700">Search Students</label>
+        <input
+            type="search"
+            id="student-search"
+            placeholder="Search students..."
+            class="block w-full max-w-sm rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none"
+        >
+    </div>
 
-            <input
-                type="search"
-                id="student-search"
-                placeholder="Search students..."
-                class="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-            >
-        </div>
-
+    <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[600px] border-collapse text-left text-sm">
-                <thead class="bg-gray-100 text-xs uppercase tracking-wide text-gray-600">
+            <table class="w-full min-w-[600px] text-left text-sm">
+                <thead class="bg-gray-50 text-xs uppercase text-gray-500">
                     <tr>
                         <th class="px-4 py-3 font-semibold">ID</th>
                         <th class="px-4 py-3 font-semibold">Name</th>
@@ -38,172 +30,170 @@
                         <th class="px-4 py-3 font-semibold">Actions</th>
                     </tr>
                 </thead>
-
-                <tbody id="student-table-body">
-                    {{-- JavaScript inserts student rows here. --}}
+                <tbody id="student-table-body" class="divide-y divide-gray-200">
+                    {{-- Students will be loaded using Fetch API --}}
                 </tbody>
             </table>
         </div>
+    </div>
 
-        <div id="student-pagination" class="flex items-center justify-between gap-3">
-            <button
-                type="button"
-                id="student-previous"
-                disabled
-                class="rounded-md border border-gray-300 px-3 py-2 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-                Previous
-            </button>
-
-            <span id="student-page" class="text-sm text-gray-600">Page 1</span>
-
-            <button
-                type="button"
-                id="student-next"
-                disabled
-                class="rounded-md border border-gray-300 px-3 py-2 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-                Next
-            </button>
-        </div>
-    </section>
+    <div id="student-pagination" class="mt-4 flex flex-wrap items-center gap-3 text-sm">
+        <button
+            type="button"
+            id="student-previous"
+            disabled
+            class="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+            Previous
+        </button>
+        <span id="student-page" class="text-gray-600">
+            Page 1
+        </span>
+        <button
+            type="button"
+            id="student-next"
+            class="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+            Next
+        </button>
+    </div>
 
     <script>
-        // Pagination variables
+        const studentDataUrl = "{{ route('students.data') }}";
+
         let currentStudentPage = 1;
         let lastStudentPage = 1;
-
-        // AbortController variable
         let studentController = null;
+        let studentSearchTimeout;
 
-        // Search debounce variable
-        let searchTimeout = null;
-
-        // Load students from Laravel
-        async function loadStudents(page = 1) {
-            const search = document.querySelector('#student-search').value;
-
-            const params = new URLSearchParams({
-                search: search,
-                page: page
-            });
-
-            const url = `{{ route('students.data') }}?${params}`;
-
-            // Cancel the previous request
-            if (studentController) {
-                studentController.abort();
-            }
-
-            // Create a new AbortController
-            studentController = new AbortController();
-
-            try {
-                const response = await fetch(url, {
-                    signal: studentController.signal
-                });
-
-                if (!response.ok) {
-                    throw new Error('Failed to load students.');
-                }
-
-                const data = await response.json();
-
-                currentStudentPage = data.current_page;
-                lastStudentPage = data.last_page;
-
-                renderStudents(data);
-
-                updateStudentPagination(
-                    currentStudentPage,
-                    lastStudentPage
-                );
-            } catch (error) {
-                // Ignore requests cancelled by AbortController
-                if (error.name === 'AbortError') {
-                    console.log('Previous request cancelled.');
-                } else {
-                    console.error(error);
-                }
-            }
-        }
-
-        // Display students in the table
         function renderStudents(data) {
             let studentTableRows = '';
 
             if (data.students.length === 0) {
                 studentTableRows = `
                     <tr>
-                        <td colspan="5" class="px-4 py-3 text-gray-500">
-                            No students found.
+                        <td colspan="5" class="px-4 py-3 text-center text-gray-500">No students found.</td>
+                    </tr>
+                `;
+
+                return studentTableRows;
+            }
+
+            data.students.forEach(student => {
+                studentTableRows += `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3">${student.id}</td>
+                        <td class="px-4 py-3 font-medium text-gray-900">${student.name}</td>
+                        <td class="px-4 py-3">${student.email}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">${student.phone}</td>
+                        <td class="whitespace-nowrap px-4 py-3">
+                            <a href="/students/${student.id}" class="mr-3 text-sm font-medium text-blue-600 hover:underline">View</a>
+                            <a href="/students/${student.id}/edit" class="text-sm font-medium text-blue-600 hover:underline">Edit</a>
                         </td>
                     </tr>
                 `;
-            } else {
-                data.students.forEach(student => {
-                    studentTableRows += `
-                        <tr class="hover:bg-gray-50">
-                            <td class="border-b border-gray-100 px-4 py-3">${student.id}</td>
-                            <td class="border-b border-gray-100 px-4 py-3">${student.name}</td>
-                            <td class="border-b border-gray-100 px-4 py-3">${student.email}</td>
-                            <td class="border-b border-gray-100 px-4 py-3">${student.phone}</td>
-                            <td class="border-b border-gray-100 px-4 py-3 whitespace-nowrap">
-                                <a
-                                    class="text-blue-700 hover:underline"
-                                    href="/students/${student.id}"
-                                >View</a>
+            });
 
-                                <a
-                                    class="ml-3 text-blue-700 hover:underline"
-                                    href="/students/${student.id}/edit"
-                                >Edit</a>
-                            </td>
-                        </tr>
-                    `;
-                });
-            }
-
-            document.querySelector('#student-table-body').innerHTML = studentTableRows;
+            return studentTableRows;
         }
 
-        // Update pagination buttons
         function updateStudentPagination(currentStudentPage, lastStudentPage) {
-            const previousButton = document.querySelector('#student-previous');
-            const nextButton = document.querySelector('#student-next');
-            const pageLabel = document.querySelector('#student-page');
+            const previousButton =
+                document.querySelector("#student-previous");
 
+            const nextButton =
+                document.querySelector("#student-next");
+
+            const pageLabel =
+                document.querySelector("#student-page");
+
+            // Disable Previous on the first page.
             previousButton.disabled = currentStudentPage === 1;
+
+            // Disable Next on the last page.
             nextButton.disabled = currentStudentPage === lastStudentPage;
+
+            // Display the current page.
             pageLabel.textContent = `Page ${currentStudentPage}`;
         }
 
-        // Load the first page when the page opens
-        document.addEventListener('DOMContentLoaded', function () {
+        async function loadStudents(page = 1) {
+            const search = document.querySelector("#student-search").value.trim();
+
+            const params = new URLSearchParams({ search, page });
+            const url = `${studentDataUrl}?${params.toString()}`;
+
+            // Abort the previous request.
+            if (studentController) {
+                studentController.abort();
+            }
+
+            // Create a new AbortController.
+            studentController = new AbortController();
+
+            try {
+                const response = await fetch(url, {
+                    headers: { 'Accept': 'application/json' },
+                    signal: studentController.signal,
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Request failed with status ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                document.querySelector("#student-table-body").innerHTML = renderStudents(data);
+
+                currentStudentPage = data.current_page;
+                lastStudentPage = data.last_page;
+
+                updateStudentPagination(currentStudentPage, lastStudentPage);
+            } catch (error) {
+                if (error.name === "AbortError") {
+                    return;
+                }
+
+                document.querySelector("#student-table-body").innerHTML =
+                    '<tr><td colspan="5" class="px-4 py-3 text-center text-red-600">Unable to load students. Please try again.</td></tr>';
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
             loadStudents(1);
         });
 
-        // Next button
-        document.querySelector('#student-next').addEventListener('click', function () {
-            if (currentStudentPage < lastStudentPage) {
+        document
+            .querySelector("#student-next")
+            .addEventListener("click", function () {
+                if (currentStudentPage >= lastStudentPage) {
+                    return;
+                }
+
                 loadStudents(currentStudentPage + 1);
-            }
-        });
+            });
 
-        // Previous button
-        document.querySelector('#student-previous').addEventListener('click', function () {
-            if (currentStudentPage > 1) {
+        document
+            .querySelector("#student-previous")
+            .addEventListener("click", function () {
+                if (currentStudentPage <= 1) {
+                    return;
+                }
+
                 loadStudents(currentStudentPage - 1);
-            }
-        });
+            });
 
-        // Search with debouncing
-        document.querySelector('#student-search').addEventListener('input', function () {
-            clearTimeout(searchTimeout);
+        document
+            .querySelector("#student-search")
+            .addEventListener("input", function () {
+                // Cancel the previous timeout.
+                clearTimeout(studentSearchTimeout);
 
-            searchTimeout = setTimeout(function () {
-                loadStudents(1);
-            }, 300);
-        });
+                // Start a new timeout.
+                studentSearchTimeout = setTimeout(function () {
+                    // Load page 1 after the timeout.
+                    loadStudents(1);
+                }, 300);
+            });
     </script>
 </x-layouts.app>

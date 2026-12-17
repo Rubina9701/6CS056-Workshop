@@ -1,27 +1,17 @@
 <x-layouts.app title="Create Course">
-    <section class="space-y-5 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-        <h1 class="text-2xl font-bold text-gray-900">Create Course</h1>
+    <div class="mx-auto w-full max-w-2xl">
+        <h1 class="mb-4 text-2xl font-bold text-gray-900">Create Course</h1>
 
-        <form action="{{ route('courses.store') }}" method="POST" class="space-y-4">
-            @csrf
+        <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+            @php
+                $course = new \App\Models\Course();
+            @endphp
 
-            @include('course._form')
+            <x-courses.form :course="$course" :action="route('courses.store')" submit-label="Create Course" />
 
-            <div class="flex flex-col gap-3 sm:flex-row">
-                <button
-                    type="submit"
-                    class="inline-flex w-full cursor-pointer items-center justify-center rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 sm:w-auto"
-                >
-                    Create Course
-                </button>
-
-                <a
-                    href="{{ route('courses.index') }}"
-                    class="inline-flex items-center justify-center rounded-md border border-gray-300 px-4 py-2 font-medium text-gray-700 hover:bg-gray-50"
-                >
-                    Cancel
-                </a>
+            <div class="mt-2">
+                <a href="{{ route('courses.index') }}" class="text-sm text-gray-600 hover:text-gray-900 hover:underline">Back to Courses</a>
             </div>
-        </form>
-    </section>
+        </div>
+    </div>
 </x-layouts.app>
